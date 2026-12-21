@@ -1,1 +1,1 @@
-module.exports=globalThis.nativeMongoose
+module.exports = globalThis.nativeMongoose

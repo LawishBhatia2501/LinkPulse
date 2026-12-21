@@ -1,1 +1,30 @@
-{"name":"linkpulse","private":true,"workspaces":["frontend","backend"],"scripts":{"setup":"npm ci","dev":"concurrently -k \"npm run dev -w backend\" \"npm run dev -w frontend\"","build":"npm run build --workspaces","start":"npm start -w backend","test":"npm test --workspaces","lint":"eslint .","format":"prettier --write .","typecheck":"npm run typecheck --workspaces","e2e":"playwright test","seed":"npm run seed -w backend","benchmark":"npm run benchmark -w backend"},"devDependencies":{"@playwright/test":"^1.66.1","@types/node":"^24.19.5","concurrently":"^10.1.0","eslint":"^9.39.5","prettier":"^3.10.3","typescript":"5.9","typescript-eslint":"^8.76.0"}}
+{
+  "name": "linkpulse",
+  "private": true,
+  "workspaces": [
+    "frontend",
+    "backend"
+  ],
+  "scripts": {
+    "setup": "npm ci",
+    "dev": "concurrently -k \"npm run dev -w backend\" \"npm run dev -w frontend\"",
+    "build": "npm run build --workspaces",
+    "start": "npm start -w backend",
+    "test": "npm test --workspaces",
+    "lint": "eslint .",
+    "format": "prettier --write .",
+    "typecheck": "npm run typecheck --workspaces",
+    "e2e": "playwright test",
+    "seed": "npm run seed -w backend",
+    "benchmark": "npm run benchmark -w backend"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.66.1",
+    "@types/node": "^24.19.5",
+    "concurrently": "^10.1.0",
+    "eslint": "^9.39.5",
+    "prettier": "^3.10.3",
+    "typescript": "5.9",
+    "typescript-eslint": "^8.76.0"
+  }
+}
