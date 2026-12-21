@@ -37,9 +37,18 @@ Create a cluster, a database-specific read/write user and an access list restric
 
 Connect the repository to a Docker web service using `render.yaml` or choose the Dockerfile manually. Use a free plan only when available and suitable. Set the database, public origin and secret in the dashboard. Configure optional services as above. Check the trusted proxy count against the actual network path. Start with a single instance. The same service serves the client, API, Swagger UI and short URLs. Set the health path to `/api/health`. Check deep links and real redirects before advertising the domain. Sleeping hosts may introduce cold starts.
 
-## Optional Vercel frontend
+## Full-stack deployment on Vercel
 
-Use the repository root as project root. Replace all three `backend.example.org` placeholders in `vercel.json` with the deployed Render hostname before deploying. Preserve the API, redirect and documentation rewrites ahead of the SPA fallback. Set APP_URL on the backend to the exact HTTPS Vercel production origin. Keep cookies host-only and never copy server secrets to Vercel frontend variables. Restrict direct access to the backend at the edge where possible. Check proxy trust, scheme preservation and that cookies and multiple Set-Cookie headers survive the proxy.
+Import the LinkPulse GitHub repository into Vercel with the project root set to the repository root. Select the **Other** framework preset and Node.js 24. Keep the commands in `vercel.json`. Vercel builds the SPA into `frontend/dist` and packages Express as a Node.js function. The same origin serves `/api/*`, `/r/*` and `/docs/*`. The function shares a MongoDB connection pool across warm invocations and retries failed initialization on the next request.
+
+Before serving traffic, configure the production environment under **Project Settings → Environment Variables**.
+
+- Set `MONGO_URI` to a hosted MongoDB connection string with a database name, or connect MongoDB Atlas storage that supplies `MONGODB_URI`. Restrict the database user to this database. Never use localhost or a browser-visible variable.
+- Store a strong `JWT_SECRET` as a sensitive production secret. Use different secrets and databases for previews.
+- Vercel supplies `VERCEL_PROJECT_PRODUCTION_URL` when system variables are enabled. Set `APP_URL` explicitly for a custom canonical domain. The application uses one trusted forwarding hop on Vercel by default.
+- Redis and SMTP are optional. Leave their variables unset until configured. Memory rate limits are per instance. Configure edge limits for public abuse protection.
+
+Redeploy after environment changes. Check `/api/health` for HTTP 200 and `ok: true`. Check `/docs/`, then create and open a guest link. The static frontend can load even if database configuration is missing. The function returns HTTP 503 when it cannot initialize.
 
 ## Release checklist
 

@@ -14,7 +14,7 @@ import { analytics } from './analytics'
 import { tools } from './tools'
 import { spec } from './openapi'
 export const app = express()
-app.set('trust proxy', Number(process.env.TRUST_PROXY || 0))
+app.set('trust proxy', Number(process.env.TRUST_PROXY || (process.env.VERCEL === '1' ? 1 : 0)))
 app.use(
   helmet({
     contentSecurityPolicy: {

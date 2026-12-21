@@ -66,6 +66,8 @@ Captured in Chromium. The landing preview is illustrative. Signed-in screenshots
 
 ## Quick start
 
+To host both the app and API on Vercel, follow the [full-stack deployment instructions](docs/deployment.md#full-stack-deployment-on-vercel).
+
 Install **Node.js 24** with npm and **Docker Compose v2** or local MongoDB 8 and Redis 7. Open the project root in VS Code or a terminal. The following works with PowerShell on Windows 11, macOS and Linux.
 
 ```sh

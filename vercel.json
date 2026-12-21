@@ -1,11 +1,29 @@
 {
-  "installCommand": "npm ci",
-  "buildCommand": "npm run build -w frontend",
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": null,
+  "installCommand": "npm ci --include=dev",
+  "buildCommand": "npm run build",
   "outputDirectory": "frontend/dist",
+  "functions": {
+    "api/server.js": {
+      "includeFiles": "{backend/dist/src/**,node_modules/geoip-lite/data/**,node_modules/swagger-ui-dist/**,node_modules/bcrypt/prebuilds/linux-x64/**}",
+      "maxDuration": 30
+    }
+  },
   "rewrites": [
-    { "source": "/api/:path*", "destination": "https://backend.example.org/api/:path*" },
-    { "source": "/r/:path*", "destination": "https://backend.example.org/r/:path*" },
-    { "source": "/docs/:path*", "destination": "https://backend.example.org/docs/:path*" },
+    { "source": "/api/:path*", "destination": "/api/server" },
+    { "source": "/r/:path*", "destination": "/api/server" },
+    { "source": "/docs/:path*", "destination": "/api/server" },
     { "source": "/(.*)", "destination": "/index.html" }
+  ],
+  "headers": [
+    {
+      "source": "/(.*)",
+      "headers": [
+        { "key": "X-Content-Type-Options", "value": "nosniff" },
+        { "key": "Referrer-Policy", "value": "no-referrer" },
+        { "key": "X-Frame-Options", "value": "DENY" }
+      ]
+    }
   ]
 }

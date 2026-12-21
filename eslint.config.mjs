@@ -1,6 +1,6 @@
 import ts from 'typescript-eslint'
 export default ts.config(
-  { ignores: ['**/dist/**', '**/coverage/**', 'test-results/**', 'playwright-report/**'] },
+  { ignores: ['**/dist/**', '**/coverage/**', 'test-results/**', 'playwright-report/**', '.vercel/**'] },
   ...ts.configs.recommended,
   {
     rules: {

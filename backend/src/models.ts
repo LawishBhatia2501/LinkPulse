@@ -91,6 +91,9 @@ export async function record(
   if (notify) await Notification.create({ owner, text })
 }
 export async function connect() {
-  await mongoose.connect(uri, { serverSelectionTimeoutMS: 6000 })
+  await mongoose.connect(uri, {
+    serverSelectionTimeoutMS: 6000,
+    ...(process.env.VERCEL === '1' ? { maxPoolSize: 5, maxIdleTimeMS: 60000 } : {}),
+  })
   await Promise.all(Object.values(mongoose.models).map((m) => m.init()))
 }

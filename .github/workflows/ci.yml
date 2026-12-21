@@ -25,5 +25,6 @@ jobs:
       - run: npm run typecheck
       - run: npm test
       - run: npm run build
+      - run: node scripts/test-vercel.mjs
       - run: npx playwright install --with-deps chromium
       - run: npm run e2e
