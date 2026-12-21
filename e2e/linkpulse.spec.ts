@@ -75,3 +75,58 @@ test('registration, create, redirect, analytics, QR, edit and delete', async ({ 
   await expect(page.getByText('No links found')).toBeVisible()
   expect(errors).toEqual([])
 })
+test('campaign, UTM, password gate, single-column CSV, palette and account deletion', async ({
+  page: p,
+}) => {
+  const id = randomUUID().slice(0, 8),
+    pwd = randomUUID()
+  const label = (n: string) => p.getByLabel(n, { exact: true }),
+    btn = (n: string) => p.getByRole('button', { name: n, exact: true }),
+    text = (n: string) => p.getByText(n, { exact: true })
+  await p.goto('/register')
+  await p.locator('[name=name]').fill('Test')
+  await p.locator('[name=email]').fill(id + '@example.org')
+  await p.locator('[name=password]').fill(pwd)
+  await btn('Create account').click()
+  await p.waitForURL('**/app')
+  await p.goto('/app/campaigns')
+  await label('Campaign name').fill('Sales')
+  await btn('Create campaign').click()
+  await text('Sales').waitFor()
+  await p.goto('/app/utm')
+  await label('Destination URL').fill('https://example.org/')
+  await label('Source').fill('email')
+  await text('Shorten URL').click()
+  const dialog = p.getByRole('dialog')
+  await dialog.locator('select').selectOption({ label: 'Sales' })
+  await label('Custom alias').fill(id)
+  await dialog.locator('[name=password]').fill(pwd)
+  await dialog.getByRole('button', { name: 'Create link' }).click()
+  await expect(p.locator('.linkName p').first()).toHaveText('https://example.org/?utm_source=email')
+  await p.goto('/r/' + id)
+  await label('Link password').fill(pwd)
+  await p.route('https://example.org/**', (r) => r.fulfill({ body: 'OK' }))
+  await btn('Continue').click()
+  await p.waitForURL('https://example.org/**')
+  await p.goto('/app/links')
+  await btn('Import CSV').click()
+  await p.locator('[type=file]').setInputFiles({
+    name: 'data.csv',
+    mimeType: 'text/csv',
+    buffer: Buffer.from('url\nhttps://example.org/post\nhttps://example.org/item'),
+  })
+  await text('2 links created').waitFor()
+  await p.keyboard.press('Escape')
+  await expect(p.locator('.linkName')).toHaveCount(3)
+  await label('Select all').check()
+  await btn('Delete selected (3)').click()
+  await btn('Confirm deletion').click()
+  await text('No links found').waitFor()
+  await p.keyboard.press('Control+k')
+  await p.getByPlaceholder('Search pages…').fill('security')
+  await dialog.getByText('Security').click()
+  await btn('Delete account').click()
+  await label('Enter your password').fill(pwd)
+  await btn('Confirm deletion').click()
+  await p.waitForURL((url) => url.pathname === '/')
+})

@@ -193,6 +193,7 @@ export default function Links({ create = false }: { create?: boolean }) {
     try {
       const csv = Papa.parse<{ url: string; code?: string; description?: string }>(await file.text(), {
         header: true,
+        delimiter: ',',
         skipEmptyLines: true,
       })
       if (csv.errors.length || !csv.meta.fields?.includes('url') || csv.data.length > 50)
