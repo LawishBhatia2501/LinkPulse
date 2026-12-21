@@ -7,7 +7,7 @@ RUN --mount=type=bind,target=/source \
     npm ci --no-audit && npm run build && npm ci --no-audit --omit=dev -w backend && \
     mkdir -p /app/backend/dist /app/frontend && \
     cp -a node_modules /app/ && cp -a backend/dist/src /app/backend/dist/ && \
-    cp backend/package.json /app/backend/ && cp -a frontend/dist /app/frontend/
+    cp backend/package.json /app/backend/ && cp -a frontend/dist /app/frontend/ && chmod -R a+rX /app
 ENV NODE_ENV=production PORT=3000
 USER node
 EXPOSE 3000

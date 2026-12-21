@@ -132,15 +132,13 @@ auth.post('/forgot', limit(5, 900000), async (req, res) => {
     { reset: digest(token), resetUntil: new Date(Date.now() + 1800000) },
   )
   if (user)
-    await nodemailer
-      .createTransport(process.env.SMTP_URL)
-      .sendMail({
-        to: user.email,
-        from: process.env.MAIL_FROM,
-        subject: 'Reset your LinkPulse password',
-        text:
-          'Open this link within 30 minutes to reset your password. ' + origin + '/reset?token=' + token,
-      })
+    await nodemailer.createTransport(process.env.SMTP_URL).sendMail({
+      to: user.email,
+      from: process.env.MAIL_FROM,
+      subject: 'Reset your LinkPulse password',
+      text:
+        'Open this link within 30 minutes to reset your password. ' + origin + '/reset?token=' + token,
+    })
   res.json({ ok: true })
 })
 auth.post('/reset', async (req, res) => {

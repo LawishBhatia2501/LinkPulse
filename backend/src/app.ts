@@ -78,16 +78,14 @@ const errors: ErrorRequestHandler = (err, req, res, _next) => {
   }
   const status = err.status || 500
   if (status >= 500) log.error({ type: err.name, method: req.method, status }, 'Request failed')
-  res
-    .status(status)
-    .json({
-      error:
-        status >= 500 && !err.status
-          ? 'Internal server error'
-          : err.type
-            ? 'Invalid request body'
-            : err.message,
-      code: err.code === 'EXPIRED' ? err.code : undefined,
-    })
+  res.status(status).json({
+    error:
+      status >= 500 && !err.status
+        ? 'Internal server error'
+        : err.type
+          ? 'Invalid request body'
+          : err.message,
+    code: err.code === 'EXPIRED' ? err.code : undefined,
+  })
 }
 app.use(errors)
