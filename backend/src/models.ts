@@ -20,7 +20,7 @@ event.index({owner:1,createdAt:-1})
 export const Activity=model('Activity',event)
 export const Notification=model('Notification',event.clone())
 export const Report=model('AbuseReport',new Schema({code:String,reason:String},timestamps))
-export async function record(owner:unknown,text:string,notify=false){
+export async function record(owner:import("mongoose").Types.ObjectId|undefined,text:string,notify=false){
  if(!owner)return
  await Activity.create({owner,text})
  if(notify)await Notification.create({owner,text})

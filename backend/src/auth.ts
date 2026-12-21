@@ -110,7 +110,7 @@ const {user,owner}=res.locals
 if(!await bcrypt.compare(password.parse(req.body?.password),user.hash))fail(400,'Incorrect password')
 const codes=await Link.distinct('code',{owner})
 await User.deleteOne({_id:owner})
-for(const m of [Session,Key,Link,Click,Campaign,Activity,Notification])await m.deleteMany({owner})
+for(const m of [Session,Key,Link,Click,Campaign,Activity,Notification])await m.collection.deleteMany({owner})
 await invalidate(...codes)
 clear(res);res.json({ok:true})
 })
