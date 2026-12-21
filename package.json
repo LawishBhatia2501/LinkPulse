@@ -16,7 +16,8 @@
     "typecheck": "npm run typecheck --workspaces",
     "e2e": "playwright test",
     "seed": "npm run seed -w backend",
-    "benchmark": "npm run benchmark -w backend"
+    "benchmark": "npm run benchmark -w backend",
+    "publish:github": "node scripts/publish.mjs"
   },
   "devDependencies": {
     "@playwright/test": "^1.66.1",
