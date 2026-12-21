@@ -1,0 +1,21 @@
+services:
+  mongo:
+    image: mongo:8
+    ports: ["127.0.0.1:27017:27017"]
+    volumes: ["mongo:/data/db"]
+  redis:
+    image: redis:7-alpine
+    ports: ["127.0.0.1:6379:6379"]
+  app:
+    build: .
+    ports: ["3000:3000"]
+    depends_on: [mongo, redis]
+    environment:
+      NODE_ENV: production
+      PORT: 3000
+      MONGO_URI: mongodb://mongo:27017/linkpulse
+      REDIS_URL: redis://redis:6379
+      JWT_SECRET: ${JWT_SECRET:-}
+      APP_URL: ${APP_URL:-http://localhost:3000}
+volumes:
+  mongo:
