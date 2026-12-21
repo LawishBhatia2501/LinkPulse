@@ -18,7 +18,7 @@ const create=fields.extend({code:alias.optional()})
 export function status(l:any){
  return !l.enabled?'Inactive':l.expires&&new Date(l.expires)<=new Date()||l.limit&&l.clicks>=l.limit?'Expired':'Active'
 }
-function view(l:any){const {password,owner:_owner,...info}=l;return {...info,protected:!!password,status:status(l)}}
+function view(l:any){const {password,...info}=l;delete info.owner;return {...info,protected:!!password,status:status(l)}}
 async function prepare(owner:import("mongoose").Types.ObjectId|undefined,data:Partial<z.infer<typeof create>>){
  if(data.campaign&&!await Campaign.exists({owner,_id:data.campaign}))fail(404,'Campaign not found')
  if(data.password)data.password=await bcrypt.hash(data.password,11)
