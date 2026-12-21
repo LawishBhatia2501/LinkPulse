@@ -16,7 +16,7 @@ Local npm scripts run Express in `backend`. Copy `backend/.env.example` to `back
 | TRUST_PROXY         | Verified number of trusted proxy hops. Default zero for direct traffic                                                                             |
 | BLOCKED_DOMAINS     | Optional comma-separated domains. Subdomains are included                                                                                          |
 | DEMO_PASSWORD       | Only used by the development seed. Never set in production                                                                                         |
-| VITE_GITHUB_URL     | Optional public build-time link to the published project. Defaults to the author's GitHub profile                                                  |
+| VITE_GITHUB_URL     | Optional public build-time link to the published project. Defaults to the LinkPulse repository                                                     |
 
 Generate a secret on Windows or Unix with `node -e "console.log(require('node:crypto').randomBytes(48).toString('hex'))"`. Save the result privately. Never include the output in a ticket.
 
@@ -47,4 +47,4 @@ Run the CI commands, verify HTML and health checks, create an account, verify ma
 
 ## Publishing the Git repository
 
-The owner can run `npm run publish:github` from a clean checkout of this project's main branch using a GitHub CLI session with permission to create public repositories, push workflow files and edit repository metadata. The command is specific to LawishBhatia2501/LinkPulse. It verifies the signed-in account, creates the repository if missing, checks existing history and uses a normal push. It never force-pushes. A Git bundle can be cloned with `git clone LinkPulse.bundle LinkPulse`. In a fresh bundle clone, rename its local bundle remote with `git remote rename origin bundle` before publishing. After publishing, set VITE_GITHUB_URL to the verified repository URL for the footer. Check the Actions tab for the final result.
+The owner can run `npm run publish:github` from a clean checkout of this project's main branch using a GitHub CLI session with permission to create public repositories, push workflow files and edit repository metadata. The command is specific to LawishBhatia2501/LinkPulse. It verifies the signed-in account, creates the repository if missing, checks existing history and uses a normal push. It never force-pushes. A Git bundle can be cloned with `git clone LinkPulse.bundle LinkPulse`. In a fresh bundle clone, rename its local bundle remote with `git remote rename origin bundle` before publishing. Check the Actions tab for the final result.

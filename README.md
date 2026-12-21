@@ -9,7 +9,7 @@
 ![Node.js](https://img.shields.io/badge/Node.js-24-347c3c)
 ![MongoDB](https://img.shields.io/badge/MongoDB-8-13784c)
 ![Redis](https://img.shields.io/badge/Redis-7-c93535)
-[![Local production build](https://img.shields.io/badge/local_build-passed-16834d)](.github/workflows/ci.yml)
+[![CI](https://github.com/LawishBhatia2501/LinkPulse/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/LawishBhatia2501/LinkPulse/actions/workflows/ci.yml)
 [![License](https://img.shields.io/badge/license-MIT-6252cf)](LICENSE)
 
 [Quick start](#quick-start) · [Screenshots](#application-screenshots) · [Architecture](#system-architecture) · [API](docs/api.md) · [Deployment](docs/deployment.md)
@@ -22,7 +22,7 @@
 
 A marketing team can attach a campaign to a short link, print a QR code, change the destination without reprinting it and compare the resulting traffic against the preceding period. A guest can create a simple short link without an account. Visit `/preview/{code}` to inspect a destination before continuing.
 
-**Author** [Lawish Bhatia](https://github.com/LawishBhatia2501) · **Repository target** `LawishBhatia2501/LinkPulse` · **Branch** `main` · [MIT](LICENSE)
+**Author** [Lawish Bhatia](https://github.com/LawishBhatia2501) · **Repository** [LawishBhatia2501/LinkPulse](https://github.com/LawishBhatia2501/LinkPulse) · **Branch** `main` · [MIT](LICENSE)
 
 ### Key features
 
@@ -222,7 +222,7 @@ npm run e2e
 npm run benchmark
 ```
 
-The [CI workflow](.github/workflows/ci.yml) runs lint, formatting checks, type checks, frontend and backend tests, a production build and browser tests. The local build badge records a manual check and does not report GitHub Actions status.
+The [CI workflow](.github/workflows/ci.yml) runs lint, formatting checks, type checks, frontend and backend tests, a production build and browser tests.
 
 ## Performance benchmarks
 

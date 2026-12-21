@@ -26,7 +26,7 @@ import QRCode from 'qrcode'
 import { Waves } from '../components/Waves'
 import { Header, Logo, Button, session } from '../components/ui'
 import { api, copy, message, short } from '../api'
-const repo = import.meta.env.VITE_GITHUB_URL || 'https://github.com/LawishBhatia2501'
+const repo = import.meta.env.VITE_GITHUB_URL || 'https://github.com/LawishBhatia2501/LinkPulse'
 function Spark({ i, wide = false }: { i: number; wide?: boolean }) {
   const paths = [
     '0,40 8,34 14,36 22,27 30,29 38,20 45,23 52,21 61,28 71,17 79,20 88,9 96,13 105,5',
