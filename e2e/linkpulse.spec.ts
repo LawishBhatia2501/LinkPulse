@@ -130,3 +130,19 @@ test('campaign, UTM, password gate, single-column CSV, palette and account delet
   await btn('Confirm deletion').click()
   await p.waitForURL((url) => url.pathname === '/')
 })
+
+test('guest preview shows the destination and preserves the full redirect URL', async ({ page }) => {
+  const destination = 'https://example.org/launch?source=qr&campaign=spring#details'
+  await page.goto('/')
+  await page.getByLabel('Destination URL').fill(destination)
+  await page.getByRole('button', { name: 'Shorten URL' }).click()
+  const result = page.locator('.result a')
+  await expect(result).toHaveAttribute('href', /\/r\/[0-9A-Za-z]{7}$/)
+  const path = new URL(await result.evaluate((a: HTMLAnchorElement) => a.href)).pathname
+  await page.goto(path.replace('/r/', '/preview/'))
+  await expect(page.getByText(destination, { exact: true })).toBeVisible()
+  await expect(page.getByRole('link', { name: 'Continue to destination' })).toHaveAttribute('href', path)
+  const response = await page.request.get(path, { maxRedirects: 0 })
+  expect(response.status()).toBe(302)
+  expect(response.headers().location).toBe(destination)
+})

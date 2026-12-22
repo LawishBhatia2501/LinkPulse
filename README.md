@@ -22,7 +22,13 @@
 
 A marketing team can attach a campaign to a short link, print a QR code, change the destination without reprinting it and compare the resulting traffic against the preceding period. A guest can create a simple short link without an account. Visit `/preview/{code}` to inspect a destination before continuing.
 
-**Author** [Lawish Bhatia](https://github.com/LawishBhatia2501) · **Repository** [LawishBhatia2501/LinkPulse](https://github.com/LawishBhatia2501/LinkPulse) · **Branch** `main` · [MIT](LICENSE)
+### Engineering highlights
+
+- [Redirect handling](backend/src/links.ts) checks link state when recording a click so simultaneous requests cannot both consume the last allowed visit.
+- [Redis caching](backend/src/cache.ts) skips password-protected links and falls back to MongoDB when Redis is unavailable.
+- [Browser tests](e2e/linkpulse.spec.ts) exercise the full journey from publishing a link to inspecting analytics and downloading a QR code.
+
+Built by [Lawish Bhatia](https://github.com/LawishBhatia2501) · [MIT license](LICENSE)
 
 ### Key features
 
@@ -72,12 +78,18 @@ Install **Node.js 24** with npm and **Docker Compose v2** or local MongoDB 8 and
 
 ```sh
 npm ci
-docker compose up -d mongo redis
+docker compose up -d --wait mongo redis
 node -e "require('node:fs').copyFileSync('backend/.env.example','backend/.env',1)"
 npm run dev
 ```
 
 Open [localhost:5173](http://localhost:5173). Register a user, create a link and visit the copied URL. Return to Analytics. Charts refresh every 30 seconds while visible. The API listens on port 4000. The copy command preserves existing settings by failing if the file exists. Set a stable secret in `backend/.env` before relying on persistent sessions.
+
+### Try the full flow
+
+1. Check `/api/health` on the development server. A connected database returns `ok: true`. The separate `redis` flag shows whether caching is available.
+2. Shorten `https://example.org/launch` as a guest. Replace `/r/` with `/preview/` in the short URL to inspect the destination before following it.
+3. Register, create a new link with a custom alias, and visit it. Open Analytics to see the click, then download a QR code from QR Studio.
 
 ### Environment variables
 
@@ -219,6 +231,7 @@ npx prettier --check .
 npm run typecheck
 npm test
 npm run build
+node scripts/test-vercel.mjs
 npx playwright install chromium
 npm run e2e
 npm run benchmark
