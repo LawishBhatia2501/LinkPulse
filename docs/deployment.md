@@ -50,6 +50,12 @@ Before serving traffic, configure the production environment under **Project Set
 
 Redeploy after environment changes. Check `/api/health` for HTTP 200 and `ok: true`. Check `/docs/`, then create and open a guest link. The static frontend can load even if database configuration is missing. The function returns HTTP 503 when it cannot initialize.
 
+The [production smoke test](../.github/workflows/production.yml) waits for the deployed revision and checks the homepage, health, guest session and API documentation. It can be rerun from GitHub Actions after updating settings. The health response distinguishes three startup failures without exposing connection details.
+
+- `configuration` means the server is missing a usable MongoDB URI, application origin or signing secret. The API also recognizes `MONGO_URL` and `MONGODB_URL`.
+- `database` means the driver could not connect or initialize indexes. Check Atlas access and the database user.
+- `runtime` means the server module failed to load. Check the function bundle and runtime logs.
+
 ## Release checklist
 
 Run the CI commands, verify HTML and health checks, create an account, verify mail delivery, shorten a controlled public destination and confirm click tracking. Review [security](../SECURITY.md), abuse reports, rate limits, third-party data licenses, privacy text and retention obligations. No external provider is provisioned by these files.

@@ -91,9 +91,14 @@ export async function record(
   if (notify) await Notification.create({ owner, text })
 }
 export async function connect() {
-  await mongoose.connect(uri, {
-    serverSelectionTimeoutMS: 6000,
-    ...(process.env.VERCEL === '1' ? { maxPoolSize: 5, maxIdleTimeMS: 60000 } : {}),
-  })
-  await Promise.all(Object.values(mongoose.models).map((m) => m.init()))
+  try {
+    await mongoose.connect(uri, {
+      serverSelectionTimeoutMS: 6000,
+      ...(process.env.VERCEL === '1' ? { maxPoolSize: 5, maxIdleTimeMS: 60000 } : {}),
+    })
+    await Promise.all(Object.values(mongoose.models).map((m) => m.init()))
+  } catch (error) {
+    if (process.env.VERCEL !== '1') throw error
+    throw Object.assign(new Error('Database startup failed'), { name: 'DatabaseStartupError' })
+  }
 }

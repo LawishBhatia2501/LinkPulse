@@ -15,11 +15,19 @@ process.env.REDIS_URL = ''
 process.env.JWT_SECRET = randomBytes(48).toString('hex')
 const http = request(handler)
 try {
-  await Promise.all(
-    ['/api/health', '/api/me', '/api/openapi.json', '/docs/', '/docs/swagger-ui.css'].map((path) =>
+  const secret = process.env.JWT_SECRET
+  process.env.JWT_SECRET = ''
+  process.env.VERCEL_GIT_COMMIT_SHA = '1234567890abcdef'
+  const failure = await http.get('/api/health').expect(503).expect('Cache-Control', 'no-store')
+  assert.equal(failure.body.reason, 'configuration')
+  assert.equal(JSON.stringify(failure.body).includes(process.env.MONGODB_URI), false)
+  process.env.JWT_SECRET = secret
+  await Promise.all([
+    http.get('/api/health').expect('X-LinkPulse-Revision', '1234567890ab').expect(200),
+    ...['/api/health', '/api/me', '/api/openapi.json', '/docs/', '/docs/swagger-ui.css'].map((path) =>
       http.get(path).expect(200),
     ),
-  )
+  ])
   const { body } = await http
     .post('/api/guest')
     .set('X-LinkPulse', '1')

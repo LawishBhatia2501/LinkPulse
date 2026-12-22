@@ -1,0 +1,47 @@
+name: Production smoke test
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: linkpulse-production
+  cancel-in-progress: true
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    env:
+      SITE: https://linkpulse-lawish1.vercel.app
+    steps:
+      - name: Wait for the matching Vercel revision
+        run: |
+          for attempt in {1..24}; do
+            if curl -sS --max-time 18 -D headers "$SITE/api/health" -o health.json &&
+              grep -iq "^x-linkpulse-revision: ${GITHUB_SHA:0:12}" headers; then
+              exit 0
+            fi
+            sleep 10
+          done
+          echo "::error::Production did not serve this revision. Check the Vercel deployment and domain."
+          exit 1
+      - name: Check frontend and database readiness
+        run: |
+          curl -fsS --max-time 20 "$SITE/" -o index.html
+          grep -qi '<title>LinkPulse' index.html
+          if ! jq -e '.ok == true' health.json >/dev/null; then
+            case "$(jq -r '.reason' health.json)" in
+              configuration) echo "::error::Check the hosted MongoDB URI, JWT_SECRET (32+ characters), and app origin in Vercel." ;;
+              database) echo "::error::MongoDB connection or index initialization failed." ;;
+              runtime) echo "::error::The function failed to load the server bundle." ;;
+              *) echo "::error::The API did not report a healthy database." ;;
+            esac
+            exit 1
+          fi
+      - name: Verify guest session and API documentation
+        run: |
+          curl -fsS --max-time 20 "$SITE/api/me" -o session.json
+          jq -e '. == null' session.json
+          curl -fsS --max-time 20 "$SITE/api/openapi.json" -o spec.json
+          jq -e '.openapi and .paths' spec.json >/dev/null
