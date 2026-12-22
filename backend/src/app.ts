@@ -36,6 +36,7 @@ app.use((req, res, next) => {
 })
 app.use(express.json({ limit: '64kb' }))
 app.get('/api/health', (_req, res) => {
+  res.set('Cache-Control', 'no-store')
   const ok = mongoose.connection.readyState === 1
   res.status(ok ? 200 : 503).json({ ok, redis: redis?.status === 'ready' })
 })

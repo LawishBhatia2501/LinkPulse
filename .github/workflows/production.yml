@@ -5,37 +5,52 @@ on:
   workflow_dispatch:
 permissions:
   contents: read
+  statuses: read
 concurrency:
   group: linkpulse-production
   cancel-in-progress: true
 jobs:
   check:
     runs-on: ubuntu-latest
-    timeout-minutes: 6
+    timeout-minutes: 7
     env:
       SITE: https://linkpulse-lawish1.vercel.app
     steps:
-      - name: Wait for the matching Vercel revision
+      - name: Wait for Vercel to deploy this commit
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
           for attempt in {1..24}; do
-            if curl -sS --max-time 18 -D headers "$SITE/api/health" -o health.json &&
-              grep -iq "^x-linkpulse-revision: ${GITHUB_SHA:0:12}" headers; then
-              exit 0
-            fi
+            state=$(gh api "repos/$GITHUB_REPOSITORY/commits/$GITHUB_SHA/status" --jq '.statuses[] | select(.context == "Vercel") | .state')
+            case "$state" in
+              success) exit 0 ;;
+              failure|error) echo "::error::Vercel reported a failed deployment."; exit 1 ;;
+            esac
             sleep 10
           done
-          echo "::error::Production did not serve this revision. Check the Vercel deployment and domain."
+          echo "::error::Vercel has not confirmed this commit."
           exit 1
-      - name: Check frontend and database readiness
+      - name: Verify public homepage
         run: |
-          curl -fsS --max-time 20 "$SITE/" -o index.html
-          grep -qi '<title>LinkPulse' index.html
-          if ! jq -e '.ok == true' health.json >/dev/null; then
-            case "$(jq -r '.reason' health.json)" in
+          code=$(curl -sS --max-time 20 "$SITE/" -o index.html -w '%{http_code}')
+          if [ "$code" != 200 ] || ! grep -qi '<title>LinkPulse' index.html; then
+            echo "::error::Check the production domain and deployment protection. Homepage HTTP $code."
+            exit 1
+          fi
+      - name: Verify public API and database
+        if: success() || failure()
+        run: |
+          code=$(curl -sS --max-time 25 --retry 2 -D headers "$SITE/api/health" -o health.json -w '%{http_code}')
+          if grep -qi '^x-linkpulse-revision:' headers && ! grep -iq "^x-linkpulse-revision: ${GITHUB_SHA:0:12}" headers; then
+            echo "::error::Production returned a different revision."
+            exit 1
+          fi
+          if [ "$code" != 200 ] || ! jq -e '.ok == true' health.json >/dev/null 2>&1; then
+            case "$(jq -r '.reason' health.json 2>/dev/null || true)" in
               configuration) echo "::error::Check the hosted MongoDB URI, JWT_SECRET (32+ characters), and app origin in Vercel." ;;
               database) echo "::error::MongoDB connection or index initialization failed." ;;
               runtime) echo "::error::The function failed to load the server bundle." ;;
-              *) echo "::error::The API did not report a healthy database." ;;
+              *) echo "::error::The public API did not report a healthy database. HTTP $code." ;;
             esac
             exit 1
           fi

@@ -9,12 +9,8 @@ async function initialize() {
 }
 
 module.exports = async function handler(req, res) {
-  const health = req.url.split('?')[0] === '/api/health'
-  if (health) {
-    res.setHeader('Cache-Control', 'no-store')
-    if (process.env.VERCEL_GIT_COMMIT_SHA)
-      res.setHeader('X-LinkPulse-Revision', process.env.VERCEL_GIT_COMMIT_SHA.slice(0, 12))
-  }
+  if (process.env.VERCEL_GIT_COMMIT_SHA)
+    res.setHeader('X-LinkPulse-Revision', process.env.VERCEL_GIT_COMMIT_SHA.slice(0, 12))
   let app
   try {
     initializing ??= initialize()
@@ -35,7 +31,7 @@ module.exports = async function handler(req, res) {
       'Retry-After': '15',
     })
     const error = 'LinkPulse is temporarily unavailable. Please try again later.'
-    res.end(JSON.stringify(health ? { ok: false, reason, error } : { error }))
+    res.end(JSON.stringify({ ok: false, reason, error }))
     return
   }
   return app(req, res)
