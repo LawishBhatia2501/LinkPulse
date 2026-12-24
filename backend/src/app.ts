@@ -5,7 +5,8 @@ import cors from 'cors'
 import helmet from 'helmet'
 import swagger from 'swagger-ui-express'
 import { z } from 'zod'
-import { origin, limit, log, fail } from './config'
+import { postgresReady } from './postgres'
+import { origin, limit, log, fail, postgres } from './config'
 import { auth, identify, account, required } from './auth'
 import { links, redirect, publicLinks, guest, alias } from './links'
 import { Report } from './models'
@@ -35,9 +36,9 @@ app.use((req, res, next) => {
   next()
 })
 app.use(express.json({ limit: '64kb' }))
-app.get('/api/health', (_req, res) => {
+app.get('/api/health', async (_req, res) => {
   res.set('Cache-Control', 'no-store')
-  const ok = mongoose.connection.readyState === 1
+  const ok = postgres ? await postgresReady() : mongoose.connection.readyState === 1
   res.status(ok ? 200 : 503).json({ ok, redis: redis?.status === 'ready' })
 })
 app.get('/api/openapi.json', (_req, res) => res.json(spec))

@@ -1,5 +1,6 @@
 import request from 'supertest'
 import mongoose from 'mongoose'
+import { closePostgres } from '../src/postgres'
 import { randomUUID } from 'node:crypto'
 import { app } from '../src/app'
 import { Click, connect, Key, Link } from '../src/models'
@@ -24,6 +25,9 @@ afterAll(async () => {
   if (redis?.status === 'ready') await redis.quit()
   if (mongoose.connection.name === 'linkpulse_test_' + process.pid)
     await mongoose.connection.dropDatabase()
+  if (process.env.TEST_POSTGRES_URL) {
+    await closePostgres()
+  }
   await mongoose.disconnect()
 })
 test('secure generator returns seven base62 characters', () => {

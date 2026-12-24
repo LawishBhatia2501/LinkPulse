@@ -14,7 +14,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 7
     env:
-      SITE: https://linkpulse-lawish1.vercel.app
+      SITE: https://linkpulse-nine-omega.vercel.app
     steps:
       - name: Wait for Vercel to deploy this commit
         env:
@@ -55,8 +55,8 @@ jobs:
           fi
           if [ "$code" != 200 ] || ! jq -e '.ok == true' health.json >/dev/null 2>&1; then
             case "$(jq -r '.reason' health.json 2>/dev/null || true)" in
-              configuration) echo "::error::Check the hosted MongoDB URI, JWT_SECRET (32+ characters), and app origin in Vercel." ;;
-              database) echo "::error::MongoDB connection or index initialization failed." ;;
+              configuration) echo "::error::Check the database connection, JWT_SECRET (32+ characters), and app origin in Vercel." ;;
+              database) echo "::error::Database connection or schema initialization failed." ;;
               runtime) echo "::error::The function failed to load the server bundle." ;;
               *) echo "::error::The public API did not report a healthy database. HTTP $code." ;;
             esac

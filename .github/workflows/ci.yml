@@ -13,6 +13,15 @@ jobs:
       redis:
         image: redis:7-alpine
         ports: ['6379:6379']
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_HOST_AUTH_METHOD: trust
+          POSTGRES_DB: browser_tests
+        ports: ['127.0.0.1:55432:5432']
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s --health-timeout 5s --health-retries 10
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -28,3 +37,11 @@ jobs:
       - run: node scripts/test-vercel.mjs
       - run: npx playwright install --with-deps chromium
       - run: npm run e2e
+      - name: Run the API suite with PostgreSQL
+        run: npm test -w backend
+        env:
+          TEST_POSTGRES_URL: postgres://postgres@127.0.0.1:55432/postgres
+      - name: Run the browser suite with PostgreSQL
+        run: npm run e2e
+        env:
+          TEST_POSTGRES_URL: postgres://postgres@127.0.0.1:55432/browser_tests

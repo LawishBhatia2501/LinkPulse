@@ -7,5 +7,7 @@ module.exports = class MongoEnvironment extends TestEnvironment {
   async setup() {
     await super.setup()
     this.global.nativeMongoose = mongoose
+    // BSON dates must use the same constructor as the analytics operators.
+    this.global.Date = Date
   }
 }

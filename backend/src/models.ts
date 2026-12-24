@@ -1,5 +1,6 @@
 import mongoose, { Schema, model } from 'mongoose'
-import { uri } from './config'
+import { connectPostgres } from './postgres'
+import { uri, postgres } from './config'
 const owner = { type: Schema.Types.ObjectId, ref: 'User', index: true }
 const timestamps = { timestamps: true }
 export const User = model(
@@ -92,6 +93,7 @@ export async function record(
 }
 export async function connect() {
   try {
+    if (postgres) return await connectPostgres()
     await mongoose.connect(uri, {
       serverSelectionTimeoutMS: 6000,
       ...(process.env.VERCEL === '1' ? { maxPoolSize: 5, maxIdleTimeMS: 60000 } : {}),

@@ -16,7 +16,8 @@ export default defineConfig({
     env: {
       PORT: '4311',
       APP_URL: baseURL,
-      MONGO_URI: 'mongodb://127.0.0.1:27017/linkpulse_e2e',
+      MONGO_URI: process.env.TEST_POSTGRES_URL ? '' : 'mongodb://127.0.0.1:27017/linkpulse_e2e',
+      DATABASE_URL: process.env.TEST_POSTGRES_URL || '',
       NODE_ENV: 'test',
       REDIS_URL: 'redis://127.0.0.1:6379',
     },
