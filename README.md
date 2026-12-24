@@ -7,12 +7,13 @@
 ![React](https://img.shields.io/badge/React-19-2463eb)
 ![TypeScript](https://img.shields.io/badge/TypeScript-5.9-3178c6)
 ![Node.js](https://img.shields.io/badge/Node.js-24-347c3c)
+![PostgreSQL](https://img.shields.io/badge/PostgreSQL-Neon-336791)
 ![MongoDB](https://img.shields.io/badge/MongoDB-8-13784c)
 ![Redis](https://img.shields.io/badge/Redis-7-c93535)
 [![CI](https://github.com/LawishBhatia2501/LinkPulse/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/LawishBhatia2501/LinkPulse/actions/workflows/ci.yml)
 [![License](https://img.shields.io/badge/license-MIT-6252cf)](LICENSE)
 
-[Quick start](#quick-start) · [Screenshots](#application-screenshots) · [Architecture](#system-architecture) · [API](docs/api.md) · [Deployment](docs/deployment.md)
+**[Open LinkPulse](https://linkpulse-nine-omega.vercel.app)** · [Quick start](#quick-start) · [Screenshots](#application-screenshots) · [Architecture](#system-architecture) · [API](docs/api.md) · [Deployment](docs/deployment.md)
 
 </div>
 
@@ -22,10 +23,12 @@
 
 A marketing team can attach a campaign to a short link, print a QR code, change the destination without reprinting it and compare the resulting traffic against the preceding period. A guest can create a simple short link without an account. Visit `/preview/{code}` to inspect a destination before continuing.
 
+[Create an account](https://linkpulse-nine-omega.vercel.app/register) to save links and track clicks on the hosted app. [Sign in](https://linkpulse-nine-omega.vercel.app/login) to return to your dashboard.
+
 ### Engineering highlights
 
 - [Redirect handling](backend/src/links.ts) checks link state when recording a click so simultaneous requests cannot both consume the last allowed visit.
-- [Redis caching](backend/src/cache.ts) skips password-protected links and falls back to MongoDB when Redis is unavailable.
+- [Redis caching](backend/src/cache.ts) skips password-protected links and falls back to the database when Redis is unavailable.
 - [Browser tests](e2e/linkpulse.spec.ts) exercise the full journey from publishing a link to inspecting analytics and downloading a QR code.
 
 Built by [Lawish Bhatia](https://github.com/LawishBhatia2501) · [MIT license](LICENSE)
@@ -96,13 +99,14 @@ Open [localhost:5173](http://localhost:5173). Register a user, create a link and
 | Setting                | Development                         | Production                                     |
 | ---------------------- | ----------------------------------- | ---------------------------------------------- |
 | APP_URL                | http://localhost:5173               | Public HTTPS frontend origin                   |
+| DATABASE_URL           | Unset                               | PostgreSQL connection string for Neon          |
 | MONGO_URI              | mongodb://127.0.0.1:27017/linkpulse | Private MongoDB or Atlas connection string     |
 | JWT_SECRET             | Ephemeral when absent               | Required random secret, at least 32 characters |
 | REDIS_URL              | redis://127.0.0.1:6379              | Optional TLS Redis URL                         |
 | SMTP_URL and MAIL_FROM | Optional                            | Both required for email reset                  |
 | TRUST_PROXY            | 0                                   | Set only for a verified proxy path             |
 
-See [deployment and environment details](docs/deployment.md). Leaving Redis disabled uses MongoDB directly. No paid API is required for shortening, analytics or QR generation.
+See [deployment and environment details](docs/deployment.md). The hosted app uses Neon PostgreSQL. Local development defaults to MongoDB. Set only one database URL. With Redis disabled, reads go directly to the database. No paid API is required for shortening, analytics or QR generation.
 
 ### Optional demo data
 
@@ -129,7 +133,8 @@ flowchart LR
   Browser[React client] -->|JSON and cookies| Server[Express]
   Visitor[Short link visitor] -->|GET /r/code| Server
   API[Developer client] -->|Bearer key| Server
-  Server -->|Mongoose| DB[(MongoDB)]
+  Server -->|Local default| DB[(MongoDB)]
+  Server -->|Hosted| PG[(Neon PostgreSQL)]
   Server <-->|Optional cache| Cache[(Redis)]
   Server -->|Password reset| Mail[SMTP provider]
   Server -->|302| Destination[Destination]
@@ -143,7 +148,7 @@ flowchart LR
   B --> C{Alias supplied?}
   C -->|Yes| D[Validate code]
   C -->|No| E[Crypto random Base62]
-  E --> F[Unique MongoDB insert]
+  E --> F[Insert with unique constraint]
   D --> F
   F -->|Success| G[Return code]
   F -->|Generated collision| E
@@ -155,7 +160,7 @@ flowchart LR
 ```mermaid
 flowchart TD
   A[Short URL] --> B{Redis hit?}
-  B -->|No or unavailable| C[MongoDB lookup]
+  B -->|No or unavailable| C[Database lookup]
   B -->|Yes| D[Validate policy and access]
   C --> D
   D -->|Protected| E[Verify password]
@@ -200,7 +205,7 @@ Unique visitors are estimates based on a per-owner keyed digest of IP and user a
 ```text
 frontend/src/      React screens, shared UI, request client and styles
 frontend/tests/    Vitest component and QR checks
-backend/src/       Routes, auth, MongoDB schemas, caching and analytics
+backend/src/       Routes, auth, storage adapters, caching and analytics
 backend/scripts/   Development seed and benchmark
 backend/tests/     Jest and Supertest with real local services
 e2e/               Playwright browser workflows
@@ -237,7 +242,7 @@ npm run e2e
 npm run benchmark
 ```
 
-The [CI workflow](.github/workflows/ci.yml) runs lint, formatting checks, type checks, frontend and backend tests, a production build and browser tests.
+The [CI workflow](.github/workflows/ci.yml) runs lint, formatting checks, type checks, frontend and backend tests, a production build and browser tests. It repeats the API and browser suites on PostgreSQL. To reproduce those runs, set `TEST_POSTGRES_URL` to a different empty, disposable database for each suite. The tests write fixtures.
 
 ## Performance benchmarks
 
@@ -254,7 +259,7 @@ Redis had a lower median and higher p95 in this run. This single-machine sample 
 
 Browser sessions use HTTP-only cookies, rotating refresh tokens, origin validation and an explicit request header. The API validates input and resource ownership. Passwords use bcrypt. API keys and reset tokens are stored as keyed digests. Link health checks validate every hop and pin the network connection to a screened IP. A reachable URL can still be unsafe.
 
-Read [security and abuse reporting](SECURITY.md) and the [deployment guide](docs/deployment.md) for Render, Vercel, Atlas, Upstash and Docker. Review proxy trust and privacy obligations before public use.
+Read [security and abuse reporting](SECURITY.md) and the [deployment guide](docs/deployment.md) for Render, Vercel, Neon, Atlas, Upstash and Docker. Review proxy trust and privacy obligations before public use.
 
 ## Roadmap
 

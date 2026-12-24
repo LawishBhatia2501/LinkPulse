@@ -7,7 +7,8 @@ Local npm scripts run Express in `backend`. Copy `backend/.env.example` to `back
 | Variable            | Purpose                                                                                                                                            |
 | ------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------- |
 | APP_URL             | Required in production. One exact public browser origin including scheme and non-default port. Controls cookie security, CORS, CSRF and reset URLs |
-| MONGO_URI           | Required in production. Local MongoDB or MongoDB Atlas URI with database name                                                                      |
+| DATABASE_URL        | PostgreSQL connection string. Required in production if no MongoDB URI is set                                                                      |
+| MONGO_URI           | MongoDB connection string with database name. Takes precedence over DATABASE_URL                                                                   |
 | JWT_SECRET          | Required in production. Generate at least 32 random bytes and keep stable. Development generates an ephemeral secret if unset                      |
 | PORT                | Defaults to 4000 in Node, 3000 in the container. Use the platform port if assigned                                                                 |
 | NODE_ENV            | Set to production for deployment                                                                                                                   |
@@ -39,11 +40,12 @@ Connect the repository to a Docker web service using `render.yaml` or choose the
 
 ## Full-stack deployment on Vercel
 
-Import the LinkPulse GitHub repository into Vercel with the project root set to the repository root. Select the **Other** framework preset and Node.js 24. Keep the commands in `vercel.json`. Vercel builds the SPA into `frontend/dist` and packages Express as a Node.js function. The same origin serves `/api/*`, `/r/*` and `/docs/*`. The function shares a MongoDB connection pool across warm invocations and retries failed initialization on the next request.
+Import the LinkPulse GitHub repository into Vercel with the project root set to the repository root. Select the **Other** framework preset and Node.js 24. Keep the commands in `vercel.json`. Vercel builds the SPA into `frontend/dist` and packages Express as a Node.js function. The same origin serves `/api/*`, `/r/*` and `/docs/*`. The function shares a database connection pool across warm invocations and retries failed initialization on the next request.
 
 Before serving traffic, configure the production environment under **Project Settings → Environment Variables**.
 
-- Set `MONGO_URI` to a hosted MongoDB connection string with a database name, or connect MongoDB Atlas storage that supplies `MONGODB_URI`. Restrict the database user to this database. Never use localhost or a browser-visible variable.
+- Choose a database. For PostgreSQL, connect Neon and use the pooled `DATABASE_URL` with TLS. Leave all MongoDB variables unset. The [PostgreSQL adapter](../backend/src/postgres.js) creates a JSONB table and indexes at startup. It uses transactions and row locks for conditional updates. Some filtering and aggregation runs in Node.js, so measure memory use before scaling up traffic. Changing providers does not copy data.
+- For MongoDB, set `MONGO_URI` to a hosted MongoDB connection string with a database name, or connect MongoDB Atlas storage that supplies `MONGODB_URI`. Restrict the database user to this database. Never use localhost or a browser-visible variable.
 - Store a strong `JWT_SECRET` as a sensitive production secret. Use different secrets and databases for previews.
 - Vercel supplies `VERCEL_PROJECT_PRODUCTION_URL` when system variables are enabled. Set `APP_URL` explicitly for a custom canonical domain. The application uses one trusted forwarding hop on Vercel by default.
 - Redis and SMTP are optional. Leave their variables unset until configured. Memory rate limits are per instance. Configure edge limits for public abuse protection.
@@ -52,8 +54,8 @@ Redeploy after environment changes. Check `/api/health` for HTTP 200 and `ok: tr
 
 The [production smoke test](../.github/workflows/production.yml) waits for the deployed revision and checks the homepage, health, guest session and API documentation. It can be rerun from GitHub Actions after updating settings. The health response distinguishes three startup failures without exposing connection details.
 
-- `configuration` means the server is missing a usable MongoDB URI, application origin or signing secret. The API also recognizes `MONGO_URL` and `MONGODB_URL`.
-- `database` means the driver could not connect or initialize indexes. Check Atlas access and the database user.
+- `configuration` means the server is missing a usable database URL, application origin or signing secret. The API also recognizes `MONGO_URL` and `MONGODB_URL`.
+- `database` means the driver could not connect or initialize indexes. Check connectivity, TLS and database permissions.
 - `runtime` means the server module failed to load. Check the function bundle and runtime logs.
 
 ## Release checklist
