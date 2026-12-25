@@ -19,9 +19,11 @@
 
 ![Landing page with a guest URL form and interactive sample dashboard](docs/screenshots/landing.png)
 
-## Project overview
+## About the project
 
-A marketing team can attach a campaign to a short link, print a QR code, change the destination without reprinting it and compare the resulting traffic against the preceding period. A guest can create a simple short link without an account. Visit `/preview/{code}` to inspect a destination before continuing.
+LinkPulse turns long URLs into short links and branded QR codes. Change a campaign's destination without reprinting its QR code, then compare clicks by device and referral source.
+
+Guests can create a short link without an account. Visit `/preview/{code}` to inspect a destination before opening it.
 
 [Create an account](https://linkpulse-nine-omega.vercel.app/register) to save links and track clicks on the hosted app. [Sign in](https://linkpulse-nine-omega.vercel.app/login) to return to your dashboard.
 
